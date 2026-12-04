@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { APP_NAME } from "@ocr/shared";
 import { openDb } from "./db/db";
 import { Repo } from "./db/repo";
@@ -6,6 +8,10 @@ import { MockLlm } from "./llm/MockLlm";
 import { createWorkflow } from "./workflow/createWorkflow";
 import { transitionWithAudit } from "./workflow/transition";
 import { createApp } from "./app";
+
+// Optional repo-root .env (see .env.example). Real environment variables win.
+const envFile = fileURLToPath(new URL("../../../.env", import.meta.url));
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const repo = new Repo(openDb());
 
