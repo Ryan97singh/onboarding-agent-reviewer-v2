@@ -41,10 +41,11 @@ export function evaluatePolicy(input: PolicyInput, config: PolicyConfig = DEFAUL
 
   const blockers: string[] = [];
   if (degraded) blockers.push("Automated review was incomplete (degraded run)");
-  if (!config.autoExecutable.includes(rec.decision)) blockers.push(`${rec.decision} is never executed without a human`);
+  const executable = config.autoExecutable.includes(rec.decision);
+  if (!executable) blockers.push(`${rec.decision} is never executed without a human`);
   if (rec.requiresHumanReview) blockers.push("Recommendation asked for human review");
   const min = config.minConfidence[rec.decision] ?? 1;
-  if (rec.confidence < min) blockers.push(`Confidence ${rec.confidence} is below ${min} for ${rec.decision}`);
+  if (executable && rec.confidence < min) blockers.push(`Confidence ${rec.confidence} is below ${min} for ${rec.decision}`);
   const critical = findings.flatMap((f) => f.issues).filter((i) => i.severity === "CRITICAL");
   if (critical.length) blockers.push(`Critical issues present: ${critical.map((i) => i.code).join(", ")}`);
   if (rec.decision === "APPROVE") {
