@@ -18,8 +18,25 @@ export function openDb(path: string = process.env.DB_PATH ?? DEFAULT_DB_PATH): D
   return db;
 }
 
-/** Run fn inside a transaction; rolls back on throw. */
+let savepointSeq = 0;
+
+/**
+ * Run fn inside a transaction; rolls back on throw. Nested calls use a
+ * SAVEPOINT so helpers can be composed (e.g. ActionExecutor inside a route).
+ */
 export function tx<T>(db: Db, fn: () => T): T {
+  if (db.isTransaction) {
+    const sp = `sp_${++savepointSeq}`;
+    db.exec(`SAVEPOINT ${sp}`);
+    try {
+      const out = fn();
+      db.exec(`RELEASE ${sp}`);
+      return out;
+    } catch (err) {
+      db.exec(`ROLLBACK TO ${sp}; RELEASE ${sp}`);
+      throw err;
+    }
+  }
   db.exec("BEGIN IMMEDIATE");
   try {
     const out = fn();

@@ -12,6 +12,7 @@ import {
   type AutonomyMode,
   type FindingIssue,
   type RunState,
+  type StoredFinding,
 } from "@ocr/shared";
 import { tx, type Db } from "./db";
 
@@ -34,10 +35,7 @@ export class InvalidTransitionError extends Error {
 
 type Row = Record<string, unknown>;
 
-export interface StoredFinding extends AgentFinding<unknown> {
-  id: string;
-  attempt: number;
-}
+export type { StoredFinding };
 
 /**
  * Typed data access. Every row read back is re-validated with Zod so a bad

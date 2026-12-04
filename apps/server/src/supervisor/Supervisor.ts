@@ -13,6 +13,7 @@ import { defaultAgents, type AgentRegistry, type AnyAgent } from "../agents";
 import { AgentOutputInvalidError } from "../agents/types";
 import type { LlmClient } from "../llm/LlmClient";
 import { systemClock, type Clock, type Repo } from "../db/repo";
+import { transitionWithAudit } from "../workflow/transition";
 import {
   AgentInputInvalidError,
   AgentTimeoutError,
@@ -319,11 +320,7 @@ export class Supervisor {
   // ---------- helpers ----------
 
   private transition(run: WorkflowRun, to: RunState, reason: string, error?: string): WorkflowRun {
-    return this.repo.transaction(() => {
-      const next = this.repo.transitionRun(run.id, to, { error });
-      this.audit(run, "STATE_CHANGED", "supervisor", { from: run.state, to, reason });
-      return next;
-    });
+    return transitionWithAudit(this.repo, run.id, to, "supervisor", reason, error);
   }
 
   private audit(run: WorkflowRun, type: AuditEventType, actor: string, payload: Record<string, unknown>) {
