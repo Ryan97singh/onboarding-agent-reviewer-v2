@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS agent_findings (
 CREATE TABLE IF NOT EXISTS recommendations (
   id                     TEXT PRIMARY KEY,
   run_id                 TEXT NOT NULL UNIQUE REFERENCES workflow_runs(id),
-  decision               TEXT NOT NULL CHECK (decision IN ('APPROVE','REJECT','REQUEST_INFO','ESCALATE')),
+  decision               TEXT NOT NULL CHECK (decision IN ('APPROVE','REJECT','REQUEST_INFO','REFER')),
   confidence             REAL NOT NULL CHECK (confidence BETWEEN 0 AND 1),
   rationale              TEXT NOT NULL,
   reasons_json           TEXT NOT NULL,
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS recommendations (
 CREATE TABLE IF NOT EXISTS decisions (
   id              TEXT PRIMARY KEY,
   run_id          TEXT NOT NULL UNIQUE REFERENCES workflow_runs(id),
-  decision        TEXT NOT NULL CHECK (decision IN ('APPROVE','REJECT','REQUEST_INFO','ESCALATE')),
+  decision        TEXT NOT NULL CHECK (decision IN ('APPROVE','REJECT','REQUEST_INFO','REFER')),
   decided_by      TEXT NOT NULL CHECK (decided_by IN ('SYSTEM','HUMAN')),
   actor           TEXT NOT NULL,
   note            TEXT,

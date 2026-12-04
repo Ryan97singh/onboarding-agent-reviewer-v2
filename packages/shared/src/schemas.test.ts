@@ -57,7 +57,7 @@ describe("agent findings", () => {
     const ok = {
       ...base,
       agent: "DocumentCompleteness" as const,
-      output: { required: ["PASSPORT"], missing: [], expiredDocumentIds: [] },
+      output: { required: ["IDENTITY_DOCUMENT"], missing: [], expiredDocumentIds: [] },
     };
     expect(DocumentCompletenessFinding.safeParse(ok).success).toBe(true);
     expect(DocumentCompletenessFinding.safeParse({ ...ok, output: { missing: "x" } }).success).toBe(false);

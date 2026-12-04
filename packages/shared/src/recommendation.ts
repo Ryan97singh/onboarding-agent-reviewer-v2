@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { agentFindingSchema } from "./agentFinding";
 
-export const Decision = z.enum(["APPROVE", "REJECT", "REQUEST_INFO", "ESCALATE"]);
+export const Decision = z.enum(["APPROVE", "REJECT", "REQUEST_INFO", "REFER"]);
 export type Decision = z.infer<typeof Decision>;
 
 /** Output of the Recommendation agent. A recommendation, never a decision. */

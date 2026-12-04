@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { AgentName, Id, IsoDateTime } from "./common";
-import { DocumentType } from "./case";
 
 export const Severity = z.enum(["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"]);
 export type Severity = z.infer<typeof Severity>;
@@ -32,9 +31,13 @@ export type AgentFinding<T> = z.infer<typeof AgentFindingBase> & { output: T };
 
 // ---- Agent-specific outputs ----
 
+/** IDENTITY_DOCUMENT is satisfied by a PASSPORT or NATIONAL_ID. */
+export const DocumentRequirement = z.enum(["IDENTITY_DOCUMENT", "PROOF_OF_ADDRESS"]);
+export type DocumentRequirement = z.infer<typeof DocumentRequirement>;
+
 export const DocumentCompletenessOutput = z.object({
-  required: z.array(DocumentType),
-  missing: z.array(DocumentType),
+  required: z.array(DocumentRequirement),
+  missing: z.array(DocumentRequirement),
   expiredDocumentIds: z.array(z.string()),
 });
 export type DocumentCompletenessOutput = z.infer<typeof DocumentCompletenessOutput>;
