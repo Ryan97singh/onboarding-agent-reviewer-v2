@@ -6,7 +6,6 @@ import {
   OnboardingCase,
   Recommendation,
   WorkflowRun,
-  type AgentFinding,
   type AgentName,
   type AuditEventType,
   type AutonomyMode,
@@ -148,7 +147,7 @@ export class Repo {
   // ---------- agent findings ----------
 
   /** Caller (Supervisor) validates the finding against the agent's schema first. */
-  saveFinding(finding: AgentFinding<unknown>, attempt: number): StoredFinding {
+  saveFinding(finding: Omit<StoredFinding, "id" | "attempt">, attempt: number): StoredFinding {
     const id = newId("fnd");
     this.db
       .prepare(
@@ -172,7 +171,7 @@ export class Repo {
       agent: r.agent as AgentName,
       runId: r.run_id as string,
       caseId: r.case_id as string,
-      status: r.status as "PASS" | "FLAG",
+      status: r.status as StoredFinding["status"],
       confidence: r.confidence as number,
       summary: r.summary as string,
       issues: JSON.parse(r.issues_json as string) as FindingIssue[],

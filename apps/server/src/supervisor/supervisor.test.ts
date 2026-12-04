@@ -105,8 +105,13 @@ describe("degradation to REFER", () => {
     expect(sleeps).toEqual([200, 400]);
     expect(types(audit)).toContain("DEGRADED_TO_REFER");
     expect(audit.some((e) => e.actor === "Recommendation")).toBe(false);
-    // Other agents' findings are still kept for the reviewer.
-    expect(repo.listFindings(run.id).map((f) => f.agent).sort()).toEqual(["DocumentCompleteness", "IdentityConsistency"]);
+    // Other agents' findings are kept; the failed agent leaves an ERROR finding.
+    const findings = repo.listFindings(run.id);
+    expect(findings.map((f) => `${f.agent}:${f.status}`).sort()).toEqual([
+      "DocumentCompleteness:PASS",
+      "IdentityConsistency:PASS",
+      "RiskIndicator:ERROR",
+    ]);
   });
 
   it("a failing Recommendation agent degrades to REFER", async () => {

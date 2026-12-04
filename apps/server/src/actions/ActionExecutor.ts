@@ -43,8 +43,11 @@ export class ActionExecutor {
       {
         mode: run.autonomyMode,
         recommendation: run.recommendation,
-        // A degraded run has no Recommendation finding (the Supervisor used the REFER fallback).
-        degraded: !findings.some((f) => f.agent === "Recommendation"),
+        // Degraded: some agent failed (ERROR finding), or the Recommendation agent never
+        // produced a valid finding and the Supervisor used the REFER fallback.
+        degraded:
+          findings.some((f) => f.status === "ERROR") ||
+          !findings.some((f) => f.agent === "Recommendation" && f.status !== "ERROR"),
         findings,
       },
       this.policy,

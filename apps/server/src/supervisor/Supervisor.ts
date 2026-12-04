@@ -230,8 +230,26 @@ export class Supervisor {
     run: WorkflowRun,
     budget: RunBudget,
   ): Promise<AgentResult<O>> {
+    // Final failure: record an ERROR finding (so reviewers see which check is
+    // missing and why) and AGENT_FAILED, atomically.
     const fail = (reason: string, attempts: number, extra: Record<string, unknown> = {}): AgentResult<O> => {
-      this.audit(run, "AGENT_FAILED", "supervisor", { agent: agent.name, attempts, reason, ...extra });
+      this.repo.transaction(() => {
+        this.repo.saveFinding(
+          {
+            agent: agent.name,
+            runId: run.id,
+            caseId: run.caseId,
+            status: "ERROR",
+            confidence: 0,
+            summary: `${agent.name} did not produce a valid finding after ${attempts} attempt(s)`,
+            issues: [{ code: "AGENT_FAILED", severity: "HIGH", message: reason, evidence: { attempts, ...extra } }],
+            output: null,
+            createdAt: this.clock.now(),
+          },
+          attempts,
+        );
+        this.audit(run, "AGENT_FAILED", "supervisor", { agent: agent.name, attempts, reason, ...extra });
+      });
       return { ok: false, reason, attempts };
     };
 

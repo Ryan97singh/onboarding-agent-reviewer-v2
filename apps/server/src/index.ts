@@ -3,9 +3,7 @@ import { openDb } from "./db/db";
 import { Repo } from "./db/repo";
 import { seed } from "./db/seed";
 import { MockLlm } from "./llm/MockLlm";
-import { Supervisor } from "./supervisor/Supervisor";
-import { ActionExecutor } from "./actions/ActionExecutor";
-import { policyRouter } from "./workflow/policyRouter";
+import { createWorkflow } from "./workflow/createWorkflow";
 import { transitionWithAudit } from "./workflow/transition";
 import { createApp } from "./app";
 
@@ -24,8 +22,7 @@ for (const state of ["CREATED", "RUNNING"] as const) {
 }
 
 const llm = new MockLlm({ latencyMs: Number(process.env.MOCK_LLM_LATENCY_MS ?? 150) });
-const executor = new ActionExecutor(repo);
-const supervisor = new Supervisor({ repo, llm, router: policyRouter(repo, executor) });
+const { supervisor, executor } = createWorkflow(repo, llm);
 const app = createApp({ repo, supervisor, executor });
 
 const port = Number(process.env.PORT ?? 4000);

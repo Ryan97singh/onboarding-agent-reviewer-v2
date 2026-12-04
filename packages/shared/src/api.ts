@@ -3,7 +3,7 @@ import { Id } from "./common";
 import { OnboardingCase } from "./case";
 import { AutonomyMode, type WorkflowRun } from "./workflow";
 import { Decision } from "./recommendation";
-import type { AgentFinding } from "./agentFinding";
+import type { AgentFinding, StoredFindingStatus } from "./agentFinding";
 import type { AuditEvent } from "./audit";
 import type { PolicyEvaluation } from "./policy";
 
@@ -46,8 +46,14 @@ export interface CaseDetail {
   runs: WorkflowRun[];
 }
 
-export interface StoredFinding extends AgentFinding<unknown> {
+/**
+ * A persisted finding. status ERROR means the agent failed after all attempts:
+ * confidence 0, an AGENT_FAILED issue, and output null.
+ */
+export interface StoredFinding extends Omit<AgentFinding<unknown>, "status"> {
+  status: StoredFindingStatus;
   id: string;
+  /** Attempts made (0 if the agent never got to run, e.g. budget exhausted). */
   attempt: number;
 }
 

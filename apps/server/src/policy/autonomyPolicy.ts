@@ -22,7 +22,7 @@ export interface PolicyInput {
   recommendation: Recommendation;
   /** True when the run fell back to REFER because an agent failed. */
   degraded: boolean;
-  findings: { agent: string; status: "PASS" | "FLAG"; issues: FindingIssue[] }[];
+  findings: { agent: string; status: "PASS" | "FLAG" | "ERROR"; issues: FindingIssue[] }[];
 }
 
 /**
@@ -49,7 +49,7 @@ export function evaluatePolicy(input: PolicyInput, config: PolicyConfig = DEFAUL
   const critical = findings.flatMap((f) => f.issues).filter((i) => i.severity === "CRITICAL");
   if (critical.length) blockers.push(`Critical issues present: ${critical.map((i) => i.code).join(", ")}`);
   if (rec.decision === "APPROVE") {
-    const flagged = findings.filter((f) => f.agent !== "Recommendation" && f.status === "FLAG").map((f) => f.agent);
+    const flagged = findings.filter((f) => f.agent !== "Recommendation" && f.status !== "PASS").map((f) => f.agent);
     if (flagged.length) blockers.push(`Approval with flagged findings: ${flagged.join(", ")}`);
   }
 

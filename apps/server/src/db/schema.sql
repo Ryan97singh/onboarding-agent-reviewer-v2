@@ -27,19 +27,19 @@ CREATE TABLE IF NOT EXISTS workflow_runs (
 CREATE INDEX IF NOT EXISTS idx_runs_case ON workflow_runs(case_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_runs_state ON workflow_runs(state);
 
--- One validated finding per agent per run (retries overwrite nothing: only the
--- successful attempt is stored; failed attempts live in audit_events).
+-- One finding per agent per run: the validated result of the successful attempt,
+-- or an ERROR finding if every attempt failed. Individual attempts live in audit_events.
 CREATE TABLE IF NOT EXISTS agent_findings (
   id              TEXT PRIMARY KEY,
   run_id          TEXT NOT NULL REFERENCES workflow_runs(id),
   case_id         TEXT NOT NULL REFERENCES cases(id),
   agent           TEXT NOT NULL CHECK (agent IN ('DocumentCompleteness','IdentityConsistency','RiskIndicator','Recommendation')),
-  status          TEXT NOT NULL CHECK (status IN ('PASS','FLAG')),
+  status          TEXT NOT NULL CHECK (status IN ('PASS','FLAG','ERROR')),
   confidence      REAL NOT NULL CHECK (confidence BETWEEN 0 AND 1),
   summary         TEXT NOT NULL,
   issues_json     TEXT NOT NULL,
   output_json     TEXT NOT NULL,
-  attempt         INTEGER NOT NULL CHECK (attempt >= 1),
+  attempt         INTEGER NOT NULL CHECK (attempt >= 0),
   created_at      TEXT NOT NULL,
   UNIQUE (run_id, agent)
 );

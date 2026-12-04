@@ -12,11 +12,17 @@ export const FindingIssue = z.object({
 });
 export type FindingIssue = z.infer<typeof FindingIssue>;
 
+/** What an agent may report. */
+export const FindingStatus = z.enum(["PASS", "FLAG"]);
+/** What may be stored: the Supervisor adds ERROR when an agent fails for good. */
+export const StoredFindingStatus = z.enum(["PASS", "FLAG", "ERROR"]);
+export type StoredFindingStatus = z.infer<typeof StoredFindingStatus>;
+
 const AgentFindingBase = z.object({
   agent: AgentName,
   runId: Id,
   caseId: Id,
-  status: z.enum(["PASS", "FLAG"]),
+  status: FindingStatus,
   confidence: z.number().min(0).max(1),
   summary: z.string().min(1),
   issues: z.array(FindingIssue),

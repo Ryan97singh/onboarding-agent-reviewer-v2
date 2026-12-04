@@ -2,9 +2,11 @@ import { ANALYSIS_AGENTS, type StoredFinding } from "@ocr/shared";
 import { humanize, pct } from "../lib/format";
 import { Badge } from "./Badge";
 
+const STATUS_TONE: Record<StoredFinding["status"], string> = { PASS: "ok", FLAG: "warn", ERROR: "bad" };
 const SEVERITY_TONE: Record<string, string> = { INFO: "muted", LOW: "info", MEDIUM: "warn", HIGH: "bad", CRITICAL: "bad" };
 
 function OutputFacts({ f }: { f: StoredFinding }) {
+  if (f.status === "ERROR" || !f.output) return null;
   const o = f.output as Record<string, any>;
   switch (f.agent) {
     case "DocumentCompleteness":
@@ -47,10 +49,10 @@ export function Findings({ findings, settled }: { findings: StoredFinding[]; set
             );
           }
           return (
-            <article key={agent} className={`card finding ${f.status === "FLAG" ? "flag" : "pass"}`}>
+            <article key={agent} className={`card finding ${f.status === "ERROR" ? "failed" : f.status.toLowerCase()}`}>
               <header>
                 <h4>{agent}</h4>
-                <Badge tone={f.status === "PASS" ? "ok" : "warn"}>{f.status}</Badge>
+                <Badge tone={STATUS_TONE[f.status]}>{f.status}</Badge>
               </header>
               <p>{f.summary}</p>
               <OutputFacts f={f} />
@@ -64,7 +66,11 @@ export function Findings({ findings, settled }: { findings: StoredFinding[]; set
                   ))}
                 </ul>
               )}
-              <footer className="muted small">Confidence {pct(f.confidence)} · attempt {f.attempt}</footer>
+              <footer className="muted small">
+                {f.status === "ERROR"
+                  ? `Failed after ${f.attempt} attempt(s) · excluded from the recommendation`
+                  : `Confidence ${pct(f.confidence)} · attempt ${f.attempt}`}
+              </footer>
             </article>
           );
         })}
