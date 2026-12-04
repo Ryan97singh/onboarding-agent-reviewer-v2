@@ -38,6 +38,8 @@ describe("evaluatePolicy", () => {
     const p = evaluatePolicy(i);
     expect(p.action).toBe("AWAIT_HUMAN");
     expect(p.reasons.join(" ")).toMatch(reason);
+  });
+
   it("does not cite confidence for decisions that are never auto-executed", () => {
     const p = evaluatePolicy(input({ recommendation: rec({ decision: "REFER", confidence: 0.75 }) }));
     expect(p.reasons.join(" ")).not.toMatch(/Confidence/);
