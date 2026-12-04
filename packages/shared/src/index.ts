@@ -1,2 +1,10 @@
-// Shared domain types and Zod schemas live here (filled in from step 2).
+export * from "./common";
+export * from "./case";
+export * from "./agentFinding";
+export * from "./recommendation";
+export * from "./workflow";
+export * from "./audit";
+export * from "./fixtures/watchlist";
+export * from "./fixtures/seedCases";
+
 export const APP_NAME = "Onboarding Case Reviewer";

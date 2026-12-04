@@ -1,0 +1,74 @@
+import { z } from "zod";
+import { AgentName, Id, IsoDateTime } from "./common";
+import { DocumentType } from "./case";
+
+export const Severity = z.enum(["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"]);
+export type Severity = z.infer<typeof Severity>;
+
+export const FindingIssue = z.object({
+  code: z.string().min(1), // e.g. MISSING_DOCUMENT, NAME_MISMATCH, SANCTIONS_HIT
+  severity: Severity,
+  message: z.string().min(1),
+  evidence: z.record(z.string(), z.unknown()).optional(),
+});
+export type FindingIssue = z.infer<typeof FindingIssue>;
+
+const AgentFindingBase = z.object({
+  agent: AgentName,
+  runId: Id,
+  caseId: Id,
+  status: z.enum(["PASS", "FLAG"]),
+  confidence: z.number().min(0).max(1),
+  summary: z.string().min(1),
+  issues: z.array(FindingIssue),
+  createdAt: IsoDateTime,
+});
+
+/** Build the schema for an agent's finding with its agent-specific `output`. */
+export const agentFindingSchema = <T extends z.ZodType>(output: T) =>
+  AgentFindingBase.extend({ output });
+
+export type AgentFinding<T> = z.infer<typeof AgentFindingBase> & { output: T };
+
+// ---- Agent-specific outputs ----
+
+export const DocumentCompletenessOutput = z.object({
+  required: z.array(DocumentType),
+  missing: z.array(DocumentType),
+  expiredDocumentIds: z.array(z.string()),
+});
+export type DocumentCompletenessOutput = z.infer<typeof DocumentCompletenessOutput>;
+
+export const IdentityMismatch = z.object({
+  field: z.enum(["fullName", "dateOfBirth", "address"]),
+  documentId: z.string(),
+  expected: z.string(),
+  actual: z.string(),
+});
+export const IdentityConsistencyOutput = z.object({
+  nameConsistent: z.boolean(),
+  dobConsistent: z.boolean(),
+  addressConsistent: z.boolean(),
+  mismatches: z.array(IdentityMismatch),
+});
+export type IdentityConsistencyOutput = z.infer<typeof IdentityConsistencyOutput>;
+
+export const RiskLevel = z.enum(["LOW", "MEDIUM", "HIGH"]);
+export type RiskLevel = z.infer<typeof RiskLevel>;
+
+export const WatchlistHit = z.object({
+  listName: z.string(),
+  entryId: z.string(),
+  matchedName: z.string(),
+  score: z.number().min(0).max(1),
+});
+export const RiskIndicatorOutput = z.object({
+  riskScore: z.number().int().min(0).max(100),
+  riskLevel: RiskLevel,
+  watchlistHits: z.array(WatchlistHit),
+});
+export type RiskIndicatorOutput = z.infer<typeof RiskIndicatorOutput>;
+
+export const DocumentCompletenessFinding = agentFindingSchema(DocumentCompletenessOutput);
+export const IdentityConsistencyFinding = agentFindingSchema(IdentityConsistencyOutput);
+export const RiskIndicatorFinding = agentFindingSchema(RiskIndicatorOutput);
